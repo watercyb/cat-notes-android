@@ -6,6 +6,7 @@ import com.clerk.api.Clerk
 
 class App : Application() {
     val publishableKey: String="pk_live_Y2xlcmsubm90ZXMuYmJqZGV2LmNvbSQ"
+    //val publishableKey: String="pk_test_b3Blbi1ib2FyLTc0LmNsZXJrLmFjY291bnRzLmRldiQ"
 
     companion object {
         private lateinit var instance: App

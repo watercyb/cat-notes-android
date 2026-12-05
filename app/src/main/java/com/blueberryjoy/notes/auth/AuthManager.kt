@@ -175,6 +175,17 @@ object AuthManager {
     }
 
     @JvmStatic
+    fun credentialInvalid() {
+        if (authType == AuthType.GOOGLE) {
+            CoroutineScope(Dispatchers.Main).launch {
+                ClerkAuth.logout()
+            }
+        } else {
+            setLogout()
+        }
+    }
+
+    @JvmStatic
     fun getUsername(): String? {
         if (authType == AuthType.NULL) return null
         return username
@@ -408,7 +419,7 @@ object AuthManager {
                 val res = response.body()
                 if (res?.success == true) {
                     setUsername(name)
-                    Message.show(
+                    Message.showWithDelay(
                         getInstance().getContext().getString(R.string.username_updated)
                     )
                     return true
@@ -436,7 +447,7 @@ object AuthManager {
             if (response.isSuccessful) {
                 val res = response.body()
                 if (res?.success == true) {
-                    Message.show(
+                    Message.showWithDelay(
                         getInstance().getContext().getString(R.string.password_updated)
                     )
                     return true
@@ -466,7 +477,7 @@ object AuthManager {
             if (response.isSuccessful) {
                 val res = response.body()
                 if (res?.success == true) {
-                    Message.show(getInstance().getContext().getString(R.string.email_verified))
+                    Message.showWithDelay(getInstance().getContext().getString(R.string.email_verified))
                     setIsVerified(true)
                     return true
                 }
@@ -492,7 +503,7 @@ object AuthManager {
             if (response.isSuccessful) {
                 val res = response.body()
                 if (res?.success == true) {
-                    Message.show(getInstance().getContext().getString(R.string.code_resent))
+                    Message.showWithDelay(getInstance().getContext().getString(R.string.code_resent))
                     return true
                 }
                 return false
@@ -517,7 +528,7 @@ object AuthManager {
             if (response.isSuccessful) {
                 val res = response.body()
                 if (res?.success == true) {
-                    Message.show(
+                    Message.showWithDelay(
                         getInstance().getContext().getString(R.string.sent_reset_password_code)
                     )
                     return true

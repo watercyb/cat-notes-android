@@ -38,7 +38,7 @@ android {
         applicationId = "com.blueberryjoy.notes"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
+        versionCode = 10
         versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -101,10 +101,10 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
-    implementation("com.clerk:clerk-android-api:1.0.39") {
+    implementation("com.clerk:clerk-android-api:1.4.1") {
         exclude(group = "com.intellij", module = "annotations")
     }
-    implementation("com.clerk:clerk-android-ui:1.0.39") {
+    implementation("com.clerk:clerk-android-ui:1.4.1") {
         exclude(group = "com.intellij", module = "annotations")
     }
     androidTestImplementation(platform(libs.compose.bom))

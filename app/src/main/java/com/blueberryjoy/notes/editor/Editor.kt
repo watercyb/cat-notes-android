@@ -107,7 +107,8 @@ class Editor : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         } else {
-            @Suppress("DEPRECATION") window.navigationBarColor = getColor(R.color.background)
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = getColor(R.color.background)
         }
 
         if (viewModel.note != null) {

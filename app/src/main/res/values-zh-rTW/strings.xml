@@ -101,4 +101,5 @@
     <string name="font_size">字體大小</string>
     <string name="delete_note_title">刪除筆記？</string>
     <string name="delete_note_text">此筆記將移至資源回收筒。</string>
+    <string name="unable_google_sign_up">無法使用 Google 註冊</string>
 </resources>

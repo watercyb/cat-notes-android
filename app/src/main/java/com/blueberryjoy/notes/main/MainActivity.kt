@@ -91,9 +91,6 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var settingLauncher: ActivityResultLauncher<Intent>
 
-    //debug
-    private var h: Int = 0
-
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -117,11 +114,11 @@ class MainActivity : AppCompatActivity() {
 
         initializeViews()
         initializeAuthManager()
-        initializeViewModel()
         initializeNote()
         initializeListView()
         initializeRecyclerView()
         initializeSettingLauncher()
+        initializeViewModel()
         checkTime()
         startTimer()
     }
@@ -129,10 +126,6 @@ class MainActivity : AppCompatActivity() {
     public override fun onResume() {
         super.onResume()
         checkTime()
-        if (h != 0) {
-            Message.show("onResume: $h")
-            h = 0
-        }
         if (!AuthManager.getIsVerified()) {
             setNotificationDotVisible(View.VISIBLE)
         } else {
@@ -141,17 +134,13 @@ class MainActivity : AppCompatActivity() {
         startTimer()
     }
 
-    //TODO debug
     public override fun onPause() {
         super.onPause()
-        h = h xor 1
         stopTimer()
     }
 
-    //TODO debug
     public override fun onStop() {
         super.onStop()
-        h = h xor 1
         stopTimer()
     }
 
@@ -530,7 +519,6 @@ class MainActivity : AppCompatActivity() {
         } else if (now - lastActiveTime >= 5 * 60 * 1000) {
             lifecycleScope.launch {
                 Notes.getNotesFromApi()
-                Message.show("Auto synced.")
             }
             lastActiveTime = now
         }
@@ -809,7 +797,6 @@ class MainActivity : AppCompatActivity() {
     private fun onTimerTriggered() {
         lifecycleScope.launch {
             Notes.getNotesFromApi()
-            Message.show("Auto synced.")
         }
         lastActiveTime = System.currentTimeMillis()
     }

@@ -1,6 +1,7 @@
 package com.blueberryjoy.notes.retrofit
 
 import com.blueberryjoy.notes.auth.AuthManager
+import com.blueberryjoy.notes.auth.AuthType
 import com.blueberryjoy.notes.retrofit.data_class.ApiReq
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
@@ -16,7 +17,12 @@ class TokenAuthenticator : Authenticator {
         }
 
         synchronized(this) {
-            val newToken = refreshToken()
+            var newToken = ""
+            if (AuthManager.getType() == AuthType.EMAIL) {
+                newToken = refreshToken()
+            } else if (AuthManager.getType() == AuthType.GOOGLE) {
+                newToken = AuthManager.getToken()
+            }
 
             if (newToken.isEmpty()) return null
 

@@ -6,7 +6,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitInstance {
 
-    //private var BASE_URL = "http://10.0.2.2:5001/api/"
+    //private var BASE_URL = "http://10.0.2.2:5001/api/" (Need android:usesCleartextTraffic="true" in manifest)
     //private var BASE_URL = "http://192.168.0.18:5001/api/"
     //private var BASE_URL = "http://192.168.0.40:5001/api/"
     private var BASE_URL = "https://notes.bbjdev.com/api/"

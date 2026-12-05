@@ -1,5 +1,6 @@
 package com.blueberryjoy.notes.retrofit
 
+import com.blueberryjoy.notes.auth.AuthManager.credentialInvalid
 import com.blueberryjoy.notes.auth.AuthManager.setLogout
 import com.blueberryjoy.notes.retrofit.data_class.ApiRes
 import com.blueberryjoy.notes.utils.Message
@@ -9,7 +10,8 @@ object ErrorHandler {
         Message.logW("$response")
         if (response.code() == 401) {
             Message.invalidCredentials()
-            setLogout()
+            //setLogout()
+            credentialInvalid()
         } else if (response.code() == 404) {
             Message.internalError()
         } else if (response.code() == 422) {

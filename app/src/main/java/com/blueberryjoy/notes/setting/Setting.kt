@@ -116,6 +116,7 @@ class Setting : AppCompatActivity() {
         dialogView.findViewById<Button>(R.id.import_font).setOnClickListener {
             fontPicker.launch(
                 arrayOf(
+                    "*/*",
                     "font/ttf",
                     "font/otf",
                     "application/x-font-ttf",
