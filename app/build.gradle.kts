@@ -38,7 +38,7 @@ android {
         applicationId = "com.blueberryjoy.notes"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
+        versionCode = 26120501
         versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

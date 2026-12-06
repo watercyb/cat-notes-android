@@ -126,6 +126,7 @@ class MainActivity : AppCompatActivity() {
     public override fun onResume() {
         super.onResume()
         checkTime()
+
         if (!AuthManager.getIsVerified()) {
             setNotificationDotVisible(View.VISIBLE)
         } else {
@@ -514,7 +515,7 @@ class MainActivity : AppCompatActivity() {
     private fun checkTime() {
         val now = System.currentTimeMillis()
         //Do not sync at the first time when app opened since it maybe before the auth check.
-        if (lastActiveTime != -1L) {
+        if (lastActiveTime == -1L) {
             lastActiveTime = now
         } else if (now - lastActiveTime >= 5 * 60 * 1000) {
             lifecycleScope.launch {
