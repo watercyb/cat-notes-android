@@ -161,22 +161,6 @@ class MainActivity : AppCompatActivity() {
     private fun initializeListView() {
         menuContainer.translationZ = 10f
 
-        /*
-        menuItemList.add(
-            ListViewItem(getString(R.string.new_note_menu), {
-                val noteId = Notes.create("", "", "", 0, 0, false, AuthManager.getUserId(), false)
-                if (noteId != -1) openEditor(noteId)
-            }, { return@ListViewItem true })
-        )
-
-        menuItemList.add(
-            ListViewItem(
-                getString(R.string.new_secure_note),
-                { showInputPassword() },
-                { return@ListViewItem true })
-        )
-        */
-
         menuItemList.add(
             ListViewItem(getString(R.string.new_note_menu), {
                 val view = layoutInflater.inflate(R.layout.dialog_main_new_note, null)

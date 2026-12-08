@@ -122,7 +122,10 @@ class Editor : AppCompatActivity() {
             key = viewModel.key
             version = viewModel.version
 
-            if (note!!.isEncrypted && originContent == null) showInputPassword()
+            if (note!!.isEncrypted && originContent == null) {
+                (findViewById<EditText>(R.id.editTextContent)!!).visibility = View.INVISIBLE
+                showInputPassword()
+            }
         } else {
             val intent = getIntent()
             id = intent.getIntExtra("ID", -1)
@@ -140,6 +143,7 @@ class Editor : AppCompatActivity() {
                 content = note!!.content
                 originContent = content
             } else {
+                (findViewById<EditText>(R.id.editTextContent)!!).visibility = View.INVISIBLE
                 showInputPassword()
             }
         }
@@ -245,25 +249,16 @@ class Editor : AppCompatActivity() {
         }
 
         imageButtonBack.setOnClickListener {
-            //view!!.animate().scaleX(0.85f).scaleY(0.85f).setDuration(80).withEndAction {
-            //view.animate().scaleX(1f).scaleY(1f).setDuration(80).start()
-            //}.start()
             saveAndFinish()
         }
         ClickAnimation.set(imageButtonBack)
 
         imageButtonRemove.setOnClickListener {
-            //view!!.animate().scaleX(0.85f).scaleY(0.85f).setDuration(80).withEndAction {
-            //view.animate().scaleX(1f).scaleY(1f).setDuration(80).start()
-            //}.start()
             showDeleteNote()
         }
         ClickAnimation.set(imageButtonRemove)
 
         imageButtonClone.setOnClickListener {
-            //view!!.animate().scaleX(0.85f).scaleY(0.85f).setDuration(80).withEndAction {
-            //view.animate().scaleX(1f).scaleY(1f).setDuration(80).start()
-            //}.start()
             duplicate()
             Message.show(getString(R.string.copy_created))
             finish()
@@ -271,9 +266,6 @@ class Editor : AppCompatActivity() {
         ClickAnimation.set(imageButtonClone)
 
         imageButtonPassword.setOnClickListener {
-            //view!!.animate().scaleX(0.85f).scaleY(0.85f).setDuration(80).withEndAction {
-            //view.animate().scaleX(1f).scaleY(1f).setDuration(80).start()
-            //}.start()
             showChangePassword()
         }
         ClickAnimation.set(imageButtonPassword)
@@ -344,6 +336,7 @@ class Editor : AppCompatActivity() {
                 this.content = content
                 originContent = content
                 editTextContent.setText(content)
+                editTextContent.visibility = View.VISIBLE
                 dialog.dismiss()
             } catch (_: Exception) {
                 Message.showWithDelay(getString(R.string.incorrect_password))

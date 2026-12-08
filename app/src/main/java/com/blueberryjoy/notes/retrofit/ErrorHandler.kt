@@ -1,7 +1,6 @@
 package com.blueberryjoy.notes.retrofit
 
 import com.blueberryjoy.notes.auth.AuthManager.credentialInvalid
-import com.blueberryjoy.notes.auth.AuthManager.setLogout
 import com.blueberryjoy.notes.retrofit.data_class.ApiRes
 import com.blueberryjoy.notes.utils.Message
 

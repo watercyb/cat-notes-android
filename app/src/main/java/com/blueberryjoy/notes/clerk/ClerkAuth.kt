@@ -6,39 +6,17 @@ import com.blueberryjoy.notes.auth.AuthManager
 import com.blueberryjoy.notes.auth.AuthManager.setLogout
 import com.blueberryjoy.notes.utils.Message
 import com.clerk.api.Clerk
-import com.clerk.api.network.model.token.TokenResource
 import com.clerk.api.network.serialization.ClerkResult
 import com.clerk.api.network.serialization.onFailure
 import com.clerk.api.network.serialization.onSuccess
 import com.clerk.api.network.serialization.shortErrorMessageOrNull
 import com.clerk.api.session.GetTokenOptions
-import com.clerk.api.session.fetchToken
 import com.clerk.api.signin.SignIn
 import com.clerk.api.signup.SignUp
 import com.clerk.api.sso.OAuthProvider
 import com.clerk.api.sso.OAuthResult
 
 object ClerkAuth {
-    suspend fun _getToken(): Boolean {
-        if (Clerk.session == null) return false
-        val session = Clerk.client.sessions.firstOrNull()
-        if (session == null) {
-            AuthManager.setToken(null)
-            return false
-        }
-        val result: ClerkResult<TokenResource, *> = session.fetchToken()
-        result.onSuccess { tokenResource ->
-            val token = tokenResource.jwt
-            Message.logW(token)
-            AuthManager.setClerkToken(token)
-            return true
-        }.onFailure { error ->
-            Message.debug("Failed to fetch token: ${error.error}")
-            AuthManager.setClerkToken(null)
-        }
-        return false
-    }
-
     suspend fun getToken(): Boolean {
         when (val result = Clerk.auth.getToken(GetTokenOptions(skipCache = true))) {
             is ClerkResult.Success -> {
