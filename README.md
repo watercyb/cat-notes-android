@@ -10,8 +10,31 @@ A native Android note-taking application for creating, managing, and organizing 
 - **Backend API Integration:** Communicate with the Cat Notes REST API for note management and data synchronization.
 - **Custom Fonts:** Support custom fonts for personalized reading and writing experiences.
 - **Multilingual Support:** English, Simplified Chinese, and Traditional Chinese interfaces.
-- **Note Editing:** Rich note editing experience with additional editing functionality.
 - **Data Management:** Retrieve and manage notes through backend services.
+- **Custom Fonts:** Support imported custom fonts for personalized reading and writing experiences.
+
+## Screenshots
+
+### Main Interface
+
+<p align="center">
+  <img src="images/main.png" height="400" alt="Main Screen" />
+  <img src="images/main_dark.png" height="400" alt="Dark Mode" />
+</p>
+
+### Note Management
+
+<p align="center">
+  <img src="images/editor.png" height="400" alt="Note Editor" />
+  <img src="images/trash_can.png" height="400" alt="Trash Can" />
+</p>
+
+### Security & Authentication
+
+<p align="center">
+  <img src="images/secure_note.png" height="400" alt="Secure Notes" />
+  <img src="images/login.png" height="400" alt="Login" />
+</p>
 
 ## Technologies
 
@@ -33,6 +56,7 @@ A native Android note-taking application for creating, managing, and organizing 
 - Integrated with a shared backend API used by the web and iOS applications.
 - Implemented note management and secure note functionality.
 - Supported custom font loading and multilingual application resources.
+- Implemented custom font loading and importing to support personalized typography.
 
 ## Requirements
 
