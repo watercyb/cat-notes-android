@@ -45,6 +45,8 @@ object AuthManager {
         sharedPref =
             getInstance().getContext().getSharedPreferences("APP_DATA", Context.MODE_PRIVATE)
         token = sharedPref!!.getString("TOKEN", "")
+        //TODO
+        Message.logW("Token: ${token!!}")
         refreshToken = sharedPref!!.getString("REFRESH_TOKEN", "")
         val typeCode = sharedPref!!.getInt("TYPE", 0)
         authType = when (typeCode) {
@@ -87,7 +89,8 @@ object AuthManager {
     }
 
     fun setClerkToken(token: String?) {
-        AuthManager.token = "Bearer $token"
+        if (authType == AuthType.GOOGLE)
+            AuthManager.token = "Bearer $token"
     }
 
     @JvmStatic
@@ -353,6 +356,8 @@ object AuthManager {
     }
 
     suspend fun checkAuth(): Boolean {
+        if (!checkAndGetToken()) return false
+
         try {
             ClerkAuth.getToken()
             val response = RetrofitInstance.api.checkAuth()
@@ -477,7 +482,9 @@ object AuthManager {
             if (response.isSuccessful) {
                 val res = response.body()
                 if (res?.success == true) {
-                    Message.showWithDelay(getInstance().getContext().getString(R.string.email_verified))
+                    Message.showWithDelay(
+                        getInstance().getContext().getString(R.string.email_verified)
+                    )
                     setIsVerified(true)
                     return true
                 }
@@ -503,7 +510,9 @@ object AuthManager {
             if (response.isSuccessful) {
                 val res = response.body()
                 if (res?.success == true) {
-                    Message.showWithDelay(getInstance().getContext().getString(R.string.code_resent))
+                    Message.showWithDelay(
+                        getInstance().getContext().getString(R.string.code_resent)
+                    )
                     return true
                 }
                 return false
@@ -558,5 +567,16 @@ object AuthManager {
     @JvmStatic
     fun isOwner(userId: String): Boolean {
         return userId.isEmpty() || userId == getUserId()
+    }
+
+    @JvmStatic
+    suspend fun checkAndGetToken(): Boolean {
+        return if (getType() == AuthType.EMAIL) {
+            getToken().isNotEmpty() || getRefreshToken().isNotEmpty()
+        } else if (getType() == AuthType.GOOGLE) {
+            ClerkAuth.getToken()
+        } else {
+            false
+        }
     }
 }
