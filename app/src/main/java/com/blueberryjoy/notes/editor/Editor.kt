@@ -23,6 +23,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.blueberryjoy.notes.App
 import com.blueberryjoy.notes.App.Companion.getInstance
 import com.blueberryjoy.notes.R
 import com.blueberryjoy.notes.auth.AuthManager
@@ -160,10 +161,10 @@ class Editor : AppCompatActivity() {
     }
 
     public override fun onDestroy() {
-        lifecycleScope.launch {
+        (application as App).appScope.launch {
             if (note != null && (!note!!.isEncrypted || originContent != null) && !isSaved) checkAndSave()
-            super.onDestroy()
         }
+        super.onDestroy()
     }
 
     public override fun onPause() {

@@ -9,11 +9,16 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.blueberryjoy.notes.utils.SyncWorker
 import com.clerk.api.Clerk
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import java.util.concurrent.TimeUnit
 
 class App : Application() {
     val publishableKey: String = "pk_live_Y2xlcmsubm90ZXMuYmJqZGV2LmNvbSQ"
     //val publishableKey: String="pk_test_b3Blbi1ib2FyLTc0LmNsZXJrLmFjY291bnRzLmRldiQ"
+
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     companion object {
         private lateinit var instance: App
