@@ -5,8 +5,7 @@ import android.os.Looper
 import com.blueberryjoy.notes.App
 import com.blueberryjoy.notes.R
 import com.blueberryjoy.notes.auth.AuthManager
-import com.blueberryjoy.notes.auth.AuthType
-import com.blueberryjoy.notes.clerk.ClerkAuth
+import com.blueberryjoy.notes.auth.AuthManager.checkAndGetToken
 import com.blueberryjoy.notes.retrofit.ErrorHandler
 import com.blueberryjoy.notes.retrofit.RetrofitInstance
 import com.blueberryjoy.notes.retrofit.data_class.ApiNote
@@ -27,7 +26,7 @@ object Notes {
     private lateinit var onNoteChangeHandler: OnNoteChangeHandler
     private var deletedFromServer: HashSet<Int> = HashSet()
 
-    fun initialize(onNoteChangeHandler: OnNoteChangeHandler) {
+    suspend fun initialize(onNoteChangeHandler: OnNoteChangeHandler) {
         val notes = SQLite.initialize()
         activeNotes.clear()
         deletedFromServer.clear()
@@ -76,7 +75,7 @@ object Notes {
         return -1
     }
 
-    fun create(
+    suspend fun create(
         title: String,
         content: String,
         mongoId: String,
@@ -104,7 +103,7 @@ object Notes {
     }
 
     //Create Note from the API result.
-    fun create(note: ApiNote): Int {
+    suspend fun create(note: ApiNote): Int {
         return create(
             note.title,
             note.content,
@@ -118,13 +117,13 @@ object Notes {
     }
 
     //Duplicate note.
-    fun create(note: RecyclerViewItem): Int {
+    suspend fun create(note: RecyclerViewItem): Int {
         return create(
             note.title, note.content, "", 0, 0, false, AuthManager.getUserId(), false
         )
     }
 
-    fun updateNote(notes: Array<ApiNote>?) {
+    suspend fun updateNote(notes: Array<ApiNote>?) {
         if (notes == null) return
 
         SyncQueue.setIsUpdatingNotesFromApi(true)
@@ -181,7 +180,7 @@ object Notes {
         SyncQueue.setIsUpdatingNotesFromApi(false)
     }
 
-    fun compareNoteAndUpdateWithSameMongoId(note: RecyclerViewItem, apiNote: ApiNote) {
+    suspend fun compareNoteAndUpdateWithSameMongoId(note: RecyclerViewItem, apiNote: ApiNote) {
         if (note.removeTime != 0L) {
             SyncQueue.add(note)
         } else if (note.version > apiNote.version) {
@@ -331,7 +330,7 @@ object Notes {
         }
     }
 
-    fun updateNoteWithoutTitleAndContents(notes: Array<ApiNote>?) {
+    suspend fun updateNoteWithoutTitleAndContents(notes: Array<ApiNote>?) {
         if (notes == null) return
 
         SyncQueue.setIsUpdatingNotesFromApi(true)
@@ -437,7 +436,7 @@ object Notes {
     }
 
     @JvmStatic
-    fun moveToTrashCan(note: RecyclerViewItem) {
+    suspend fun moveToTrashCan(note: RecyclerViewItem) {
         onNoteChangeHandler.onRemove(note)
         val isRemovedFromServer = note.mongoId == null || note.mongoId.isEmpty()
         val time = System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000
@@ -451,7 +450,7 @@ object Notes {
         trashedNotes.add(note)
     }
 
-    private fun findAndSaveAsRemoved(mongoId: String) {
+    private suspend fun findAndSaveAsRemoved(mongoId: String) {
         for (note in trashedNotes) {
             if (note.mongoId == mongoId) {
                 note.mongoId = ""
@@ -462,7 +461,7 @@ object Notes {
         }
     }
 
-    fun removeFromTrashCan(note: RecyclerViewItem) {
+    suspend fun removeFromTrashCan(note: RecyclerViewItem) {
         note.removeTime -= 8 * 24 * 60 * 60 * 1000
         if (note.isRemovedFromServer) {
             val idx = getRemovedNoteById(note.id)
@@ -478,7 +477,7 @@ object Notes {
         }
     }
 
-    fun restoreFromTrashCan(note: RecyclerViewItem) {
+    suspend fun restoreFromTrashCan(note: RecyclerViewItem) {
         note.removeTime = 0
         note.isRemovedFromServer = false
         SQLite.saveRemoval(note)
@@ -494,16 +493,6 @@ object Notes {
             Handler(Looper.getMainLooper()).postDelayed({
                 SyncQueue.add(note)
             }, 500)
-        }
-    }
-
-    private suspend fun checkAndGetToken(): Boolean {
-        return if (AuthManager.getType() == AuthType.EMAIL) {
-            AuthManager.getToken().isNotEmpty() || AuthManager.getRefreshToken().isNotEmpty()
-        } else if (AuthManager.getType() == AuthType.GOOGLE) {
-            ClerkAuth.getToken()
-        } else {
-            false
         }
     }
 

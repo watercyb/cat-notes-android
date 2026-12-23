@@ -1,56 +1,27 @@
-package com.blueberryjoy.notes.sqlite;
+package com.blueberryjoy.notes.sqlite
 
-import androidx.annotation.NonNull;
-import androidx.room.ColumnInfo;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
 @Entity(tableName = "notes")
-public class SQLNote {
+class SQLNote(
+    @JvmField @ColumnInfo(defaultValue = "") val title: String,
+    @JvmField @ColumnInfo(defaultValue = "") val content: String,
+    @JvmField @ColumnInfo(defaultValue = "") val mongoId: String,
+    @JvmField val version: Int,
+    @JvmField val idx: Int,
+    @JvmField @ColumnInfo(defaultValue = "0") val removeTime: Long,
+    @JvmField @ColumnInfo(defaultValue = "0") val isRemovedFromServer: Boolean,
+    @JvmField @ColumnInfo(defaultValue = "") val userId: String,
+    @JvmField @ColumnInfo(defaultValue = "0") val isEncrypted: Boolean
+) {
+    @JvmField
     @PrimaryKey(autoGenerate = true)
-    public int id;
+    var id: Int = 0
 
-    @NonNull
-    @ColumnInfo(defaultValue = "")
-    final public String title;
-    @NonNull
-    @ColumnInfo(defaultValue = "")
-    final public String content;
-    @NonNull
-    @ColumnInfo(defaultValue = "")
-    final public String mongoId;
-    final public int version;
-    final public int idx;
-
-    // New fields #2
-    @ColumnInfo(defaultValue = "0")
-    public final long removeTime;
-    @ColumnInfo(defaultValue = "0")
-    public final boolean isRemovedFromServer;
-
-    // New fields #3
-    @NonNull
-    @ColumnInfo(defaultValue = "")
-    final public String userId;
-
-    // New fields #4
-    @ColumnInfo(defaultValue = "0")
-    final public boolean isEncrypted;
-
-    public SQLNote(@NonNull String title, @NonNull String content, @NonNull String mongoId, int version, int idx, long removeTime, boolean isRemovedFromServer, @NonNull String userId, boolean isEncrypted) {
-        this.title = title;
-        this.content = content;
-        this.mongoId = mongoId;
-        this.version = version;
-        this.idx = idx;
-        this.removeTime = removeTime;
-        this.isRemovedFromServer = isRemovedFromServer;
-        this.userId = userId;
-        this.isEncrypted = isEncrypted;
-    }
-
-    @NonNull
-    public String toString() {
-        return "id: " + id + " title: " + title + " mongoId: " + mongoId + " isEncrypted: " + isEncrypted + " version: " + version + " removeTime: " + removeTime + " isRemovedFromServer: " + isRemovedFromServer + " userId: " + userId + " content: " + content + " idx: " + idx;
-    }
+    override fun toString(): String =
+        "id: $id title: $title mongoId: $mongoId isEncrypted: $isEncrypted version: $version " +
+            "removeTime: $removeTime isRemovedFromServer: $isRemovedFromServer userId: $userId " +
+            "content: $content idx: $idx"
 }

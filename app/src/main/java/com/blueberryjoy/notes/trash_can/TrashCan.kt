@@ -12,11 +12,13 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.blueberryjoy.notes.R
 import com.blueberryjoy.notes.notes.Notes
 import com.blueberryjoy.notes.utils.RecyclerViewItem
+import kotlinx.coroutines.launch
 
 class TrashCan : AppCompatActivity() {
 
@@ -67,18 +69,22 @@ class TrashCan : AppCompatActivity() {
         val dialog = AlertDialog.Builder(this@TrashCan).setView(view).create()
         view.findViewById<TextView>(R.id.dialog_title).text = title
         view.findViewById<Button>(R.id.dialog_negative).setOnClickListener {
-            Notes.restoreFromTrashCan(note)
-            recyclerViewAdapter.setVisibleList()
-            recyclerViewAdapter.notifyDataSetChanged()
-            dialog.dismiss()
-            if (recyclerViewAdapter.itemCount == 0) setRecyclerViewEmpty()
+            lifecycleScope.launch {
+                Notes.restoreFromTrashCan(note)
+                recyclerViewAdapter.setVisibleList()
+                recyclerViewAdapter.notifyDataSetChanged()
+                dialog.dismiss()
+                if (recyclerViewAdapter.itemCount == 0) setRecyclerViewEmpty()
+            }
         }
         view.findViewById<Button>(R.id.dialog_positive).setOnClickListener {
-            Notes.removeFromTrashCan(note)
-            recyclerViewAdapter.setVisibleList()
-            recyclerViewAdapter.notifyDataSetChanged()
-            dialog.dismiss()
-            if (recyclerViewAdapter.itemCount == 0) setRecyclerViewEmpty()
+            lifecycleScope.launch {
+                Notes.removeFromTrashCan(note)
+                recyclerViewAdapter.setVisibleList()
+                recyclerViewAdapter.notifyDataSetChanged()
+                dialog.dismiss()
+                if (recyclerViewAdapter.itemCount == 0) setRecyclerViewEmpty()
+            }
         }
         dialog.show()
     }

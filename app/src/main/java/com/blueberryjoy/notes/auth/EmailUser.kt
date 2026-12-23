@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.blueberryjoy.notes.R
 import com.blueberryjoy.notes.auth.AuthManager.changePassword
@@ -45,6 +46,10 @@ class EmailUser : AppCompatActivity() {
         emailInput.setText(AuthManager.getEmail())
         nameInput.setText(AuthManager.getUsername())
 
+        nameInput.doOnTextChanged { text, _, _, _ ->
+            updateButton.isEnabled = text.toString() != AuthManager.getUsername()
+        }
+
         updateButton.setOnClickListener {
             updateButton.isEnabled = false
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
@@ -58,12 +63,13 @@ class EmailUser : AppCompatActivity() {
                     AuthManager.getAvatar()
                 )
                 nameInput.isEnabled = true
-                updateButton.isEnabled = true
+                updateButton.isEnabled = nameInput.text.toString() != AuthManager.getUsername()
             }
         }
 
         changePasswordButton.setOnClickListener {
-            val dialogView = layoutInflater.inflate(R.layout.dialog_email_user_update_password, null)
+            val dialogView =
+                layoutInflater.inflate(R.layout.dialog_email_user_update_password, null)
             val etOldPassword = dialogView.findViewById<EditText>(R.id.etOldPassword)
             val etNewPassword = dialogView.findViewById<EditText>(R.id.etNewPassword)
 

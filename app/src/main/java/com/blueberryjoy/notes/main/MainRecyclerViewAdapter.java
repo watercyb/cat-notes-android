@@ -175,8 +175,7 @@ public class MainRecyclerViewAdapter extends RecyclerView.Adapter<MainRecyclerVi
                 b.idx = temp;
                 list.set(i, b);
                 list.set(i - 1, a);
-                SQLite.saveIdx(a);
-                SQLite.saveIdx(b);
+                SQLite.saveIndexes(a, b);
                 i--;
             }
             while (l > r) {
@@ -194,8 +193,7 @@ public class MainRecyclerViewAdapter extends RecyclerView.Adapter<MainRecyclerVi
                 b.idx = temp;
                 list.set(i, b);
                 list.set(i + 1, a);
-                SQLite.saveIdx(a);
-                SQLite.saveIdx(b);
+                SQLite.saveIndexes(a, b);
                 i++;
             }
             while (l < r) {

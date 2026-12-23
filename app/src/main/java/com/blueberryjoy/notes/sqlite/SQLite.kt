@@ -1,79 +1,100 @@
-package com.blueberryjoy.notes.sqlite;
+package com.blueberryjoy.notes.sqlite
 
-import static com.blueberryjoy.notes.sqlite.AppDatabase.MIGRATION_1_2;
-import static com.blueberryjoy.notes.sqlite.AppDatabase.MIGRATION_2_3;
-import static com.blueberryjoy.notes.sqlite.AppDatabase.MIGRATION_3_4;
+import androidx.room.Room
+import com.blueberryjoy.notes.App
+import com.blueberryjoy.notes.utils.Message
+import com.blueberryjoy.notes.utils.RecyclerViewItem
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
-import androidx.annotation.NonNull;
-import androidx.room.Room;
+object SQLite {
+    private val db: AppDatabase =
+        Room.databaseBuilder(App.getInstance(), AppDatabase::class.java, "app_db").addMigrations(
+            AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4
+        ).build()
 
-import com.blueberryjoy.notes.App;
-import com.blueberryjoy.notes.utils.RecyclerViewItem;
-import com.blueberryjoy.notes.utils.Message;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-
-public class SQLite {
-    private static final AppDatabase db = Room
-            .databaseBuilder(App.Companion.getInstance().getContext(), AppDatabase.class, "app_db")
-            .addMigrations(MIGRATION_1_2)
-            .addMigrations(MIGRATION_2_3)
-            .addMigrations(MIGRATION_3_4)
-            .build();
-    private static final ExecutorService executor = Executors.newSingleThreadExecutor();
-
-    public static List<SQLNote> initialize() {
-        List<SQLNote> SQLNotes = new ArrayList<>();
-        Future<List<SQLNote>> future = executor.submit(() -> Objects.requireNonNull(db.pageDao()).getAllNotes());
-        try {
-            SQLNotes = future.get();
-        } catch (InterruptedException | ExecutionException e) {
-            Message.debug("Error at SQLite initialize: " + e);
+    @JvmStatic
+    suspend fun initialize(): List<SQLNote> {
+        return try {
+            db.pageDao().getAllNotes()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Message.debug("Error at SQLite initialize: $e")
+            emptyList()
         }
-        return SQLNotes;
     }
 
-    public static void saveMongoId(@NonNull RecyclerViewItem note) {
-        executor.submit(() -> Objects.requireNonNull(db.pageDao()).updateMongoId(note.id, note.mongoId));
+    @JvmStatic
+    suspend fun saveMongoId(note: RecyclerViewItem) {
+        db.pageDao().updateMongoId(note.id, note.mongoId)
     }
 
-    public static void saveIdx(@NonNull RecyclerViewItem note) {
-        executor.submit(() -> Objects.requireNonNull(db.pageDao()).updateIdx(note.id, note.idx));
-    }
-
-    public static void saveRemoval(@NonNull RecyclerViewItem note) {
-        executor.submit(() -> Objects.requireNonNull(db.pageDao()).updateRemoval(note.id, note.mongoId, note.removeTime, note.isRemovedFromServer));
-    }
-
-    public static void saveNote(@NonNull RecyclerViewItem note) {
-        executor.submit(() -> Objects.requireNonNull(db.pageDao()).updateNote(note.id, note.title, note.content, note.mongoId, note.version, note.idx));
-    }
-
-    public static void saveUserId(@NonNull RecyclerViewItem note) {
-        executor.submit(() -> Objects.requireNonNull(db.pageDao()).updateUserId(note.id, note.userId));
-    }
-
-    @NonNull
-    public static SQLNote create(@NonNull String title, @NonNull String content, @NonNull String mongoId, int version, int idx, int removeTime, boolean isRemovedFromServer, @NonNull String userId, boolean isEncrypted) {
-        SQLNote SQLNote = new SQLNote(title, content, mongoId, version, idx, removeTime, isRemovedFromServer, userId, isEncrypted);
-        Future<Long> future = executor.submit(() -> Objects.requireNonNull(db.pageDao()).insert(SQLNote));
-        try {
-            long id = future.get();
-            SQLNote.id = (int) id;
-        } catch (InterruptedException | ExecutionException e) {
-            Message.debug("Error at SQLite create: " + e);
+    @JvmStatic
+    fun saveIndexes(a: RecyclerViewItem, b: RecyclerViewItem) {
+        CoroutineScope(Dispatchers.IO).launch {
+            db.pageDao().updateIdx(a.id, a.idx)
+            db.pageDao().updateIdx(b.id, b.idx)
         }
-        return SQLNote;
     }
 
-    public static void delete(@NonNull RecyclerViewItem note) {
-        executor.submit(() -> Objects.requireNonNull(db.pageDao()).deleteNote(note.id));
+    @JvmStatic
+    suspend fun saveRemoval(note: RecyclerViewItem) {
+        db.pageDao().updateRemoval(
+            note.id, note.mongoId, note.removeTime, note.isRemovedFromServer
+        )
+    }
+
+    @JvmStatic
+    suspend fun saveNote(note: RecyclerViewItem) {
+        db.pageDao().updateNote(
+            note.id, note.title, note.content, note.mongoId, note.version, note.idx
+        )
+    }
+
+    @JvmStatic
+    suspend fun saveUserId(note: RecyclerViewItem) {
+        db.pageDao().updateUserId(note.id, note.userId)
+    }
+
+    @JvmStatic
+    suspend fun create(
+        title: String,
+        content: String,
+        mongoId: String,
+        version: Int,
+        idx: Int,
+        removeTime: Int,
+        isRemovedFromServer: Boolean,
+        userId: String,
+        isEncrypted: Boolean
+    ): SQLNote {
+        val note = SQLNote(
+            title,
+            content,
+            mongoId,
+            version,
+            idx,
+            removeTime.toLong(),
+            isRemovedFromServer,
+            userId,
+            isEncrypted
+        )
+        try {
+            val id = db.pageDao().insert(note)
+            note.id = id.toInt()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Message.debug("Error at SQLite create: $e")
+        }
+        return note
+    }
+
+    @JvmStatic
+    suspend fun delete(note: RecyclerViewItem) {
+        db.pageDao().deleteNote(note.id)
     }
 }
-

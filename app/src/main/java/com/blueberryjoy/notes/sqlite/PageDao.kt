@@ -1,36 +1,44 @@
-package com.blueberryjoy.notes.sqlite;
+package com.blueberryjoy.notes.sqlite
 
-import androidx.annotation.Nullable;
-import androidx.room.Dao;
-import androidx.room.Insert;
-import androidx.room.Query;
-
-import java.util.List;
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
 
 @Dao
-public interface PageDao {
+interface PageDao {
     @Insert
-    long insert(SQLNote SQLNote);
+    suspend fun insert(note: SQLNote): Long
 
-    @Nullable
     @Query("SELECT * FROM notes")
-    List<SQLNote> getAllNotes();
+    suspend fun getAllNotes(): List<SQLNote>
 
     @Query("DELETE FROM notes WHERE id = :id")
-    void deleteNote(int id);
+    suspend fun deleteNote(id: Int)
 
     @Query("UPDATE notes SET mongoId = :mongoId WHERE id = :id")
-    void updateMongoId(int id, String mongoId);
+    suspend fun updateMongoId(id: Int, mongoId: String)
 
     @Query("UPDATE notes SET idx = :idx WHERE id = :id")
-    void updateIdx(int id, int idx);
+    suspend fun updateIdx(id: Int, idx: Int)
 
     @Query("UPDATE notes SET removeTime = :removeTime, mongoId = :mongoId, isRemovedFromServer = :isRemovedFromServer WHERE id = :id")
-    void updateRemoval(int id, String mongoId, long removeTime, boolean isRemovedFromServer);
+    suspend fun updateRemoval(
+        id: Int,
+        mongoId: String,
+        removeTime: Long,
+        isRemovedFromServer: Boolean
+    )
 
     @Query("UPDATE notes SET userId = :userId WHERE id = :id")
-    void updateUserId(int id, String userId);
+    suspend fun updateUserId(id: Int, userId: String)
 
     @Query("UPDATE notes SET title = :title, content = :content, mongoId = :mongoId, version = :version, idx = :idx WHERE id = :id")
-    void updateNote(int id, String title, String content, String mongoId, int version, int idx);
+    suspend fun updateNote(
+        id: Int,
+        title: String,
+        content: String,
+        mongoId: String,
+        version: Int,
+        idx: Int
+    )
 }

@@ -93,6 +93,8 @@ class MainActivity : AppCompatActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
 
+    private lateinit var listViewAdapter: ListViewAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
@@ -114,13 +116,8 @@ class MainActivity : AppCompatActivity() {
 
         initializeViews()
         initializeAuthManager()
-        initializeNote()
-        initializeListView()
-        initializeRecyclerView()
         initializeSettingLauncher()
-        initializeViewModel()
-        checkTime()
-        startTimer()
+        initializeNote()
     }
 
     public override fun onResume() {
@@ -142,7 +139,7 @@ class MainActivity : AppCompatActivity() {
 
     public override fun onStop() {
         super.onStop()
-        stopTimer()
+        //stopTimer()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -166,10 +163,12 @@ class MainActivity : AppCompatActivity() {
                 val view = layoutInflater.inflate(R.layout.dialog_main_new_note, null)
                 val dialog = AlertDialog.Builder(this@MainActivity).setView(view).create()
                 view.findViewById<TextView>(R.id.new_note).setOnClickListener {
-                    val noteId =
-                        Notes.create("", "", "", 0, 0, false, AuthManager.getUserId(), false)
-                    if (noteId != -1) openEditor(noteId)
-                    dialog.dismiss()
+                    lifecycleScope.launch {
+                        val noteId =
+                            Notes.create("", "", "", 0, 0, false, AuthManager.getUserId(), false)
+                        if (noteId != -1) openEditor(noteId)
+                        dialog.dismiss()
+                    }
                 }
                 view.findViewById<TextView>(R.id.new_secure_note).setOnClickListener {
                     dialog.dismiss()
@@ -225,6 +224,7 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch {
                     if (Notes.getNotesFromApi()) Message.show(getString(R.string.synced))
                     item.title = getString(R.string.sync_notes)
+                    listViewAdapter.notifyDataSetChanged()
                 }
             }
         }, {
@@ -285,7 +285,10 @@ class MainActivity : AppCompatActivity() {
             }, { return@ListViewItem true }))
         }
         */
+
+        listViewAdapter = ListViewAdapter(this, ArrayList())
     }
+
 
     private fun initializeRecyclerView() {
         val spanCount = resources.getInteger(R.integer.grid_span)
@@ -384,6 +387,8 @@ class MainActivity : AppCompatActivity() {
                 if (Notes.getNotesFromApi()) Message.show(getString(R.string.synced))
                 swipeRefresh.isRefreshing = false
                 syncButton!!.title = getString(R.string.sync_notes)
+
+                listViewAdapter.notifyDataSetChanged()
             }
         }
 
@@ -481,7 +486,17 @@ class MainActivity : AppCompatActivity() {
                 recyclerViewAdapter.setVisibleListAndRefreshView()
             }
         }
-        Notes.initialize(handler)
+
+        lifecycleScope.launch {
+            Notes.initialize(handler)
+
+            initializeListView()
+            initializeRecyclerView()
+            initializeViewModel()
+            checkTime()
+            startTimer()
+        }
+
     }
 
     private fun setRecyclerViewEmpty(isEmpty: Boolean) {
@@ -683,11 +698,13 @@ class MainActivity : AppCompatActivity() {
                     Message.show(getString(R.string.password_empty))
                 } else {
                     val content = Crypto.encrypt(password, "")
-                    val noteId = Notes.create(
-                        "", content, "", 0, 0, false, AuthManager.getUserId(), true
-                    )
-                    if (noteId != -1) openEditor(noteId)
-                    dialog.dismiss()
+                    lifecycleScope.launch {
+                        val noteId = Notes.create(
+                            "", content, "", 0, 0, false, AuthManager.getUserId(), true
+                        )
+                        if (noteId != -1) openEditor(noteId)
+                        dialog.dismiss()
+                    }
                 }
             } catch (_: Exception) {
                 Message.show(getString(R.string.incorrect_password))
@@ -705,7 +722,7 @@ class MainActivity : AppCompatActivity() {
         for (item in menuItemList) {
             if (item.isShowing()) list.add(item)
         }
-        val listViewAdapter = ListViewAdapter(this, list)
+        listViewAdapter = ListViewAdapter(this, list)
         val params = menuContainer.layoutParams
 
         var totalHeight = 0
@@ -770,6 +787,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    //Clerk.auth.getToken doesn't work in background.
     private fun startTimer() {
         handler.removeCallbacks(timerRunnable)
         handler.postDelayed(timerRunnable, 5 * 60 * 1000L)

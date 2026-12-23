@@ -45,8 +45,6 @@ object AuthManager {
         sharedPref =
             getInstance().getContext().getSharedPreferences("APP_DATA", Context.MODE_PRIVATE)
         token = sharedPref!!.getString("TOKEN", "")
-        //TODO
-        Message.logW("Token: ${token!!}")
         refreshToken = sharedPref!!.getString("REFRESH_TOKEN", "")
         val typeCode = sharedPref!!.getInt("TYPE", 0)
         authType = when (typeCode) {

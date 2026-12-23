@@ -22,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.blueberryjoy.notes.App.Companion.getInstance
 import com.blueberryjoy.notes.R
 import com.blueberryjoy.notes.auth.AuthManager
@@ -36,6 +37,7 @@ import com.blueberryjoy.notes.utils.Crypto
 import com.blueberryjoy.notes.utils.FontManager
 import com.blueberryjoy.notes.utils.Message
 import com.blueberryjoy.notes.utils.RecyclerViewItem
+import kotlinx.coroutines.launch
 import javax.crypto.spec.SecretKeySpec
 import kotlin.math.max
 
@@ -158,8 +160,10 @@ class Editor : AppCompatActivity() {
     }
 
     public override fun onDestroy() {
-        if (note != null && (!note!!.isEncrypted || originContent != null) && !isSaved) checkAndSave()
-        super.onDestroy()
+        lifecycleScope.launch {
+            if (note != null && (!note!!.isEncrypted || originContent != null) && !isSaved) checkAndSave()
+            super.onDestroy()
+        }
     }
 
     public override fun onPause() {
@@ -177,13 +181,15 @@ class Editor : AppCompatActivity() {
     }
 
     private fun saveAndFinish() {
-        checkAndSave()
-        getOnNoteChangeHandler().onChange(note!!)
-        isSaved = true
-        finish()
+        lifecycleScope.launch {
+            checkAndSave()
+            getOnNoteChangeHandler().onChange(note!!)
+            isSaved = true
+            finish()
+        }
     }
 
-    private fun checkAndSave() {
+    private suspend fun checkAndSave() {
         if (note!!.title != title || originContent != content) {
             note!!.title = title
             note!!.content =
@@ -259,9 +265,11 @@ class Editor : AppCompatActivity() {
         ClickAnimation.set(imageButtonRemove)
 
         imageButtonClone.setOnClickListener {
-            duplicate()
-            Message.show(getString(R.string.copy_created))
-            finish()
+            lifecycleScope.launch {
+                duplicate()
+                Message.show(getString(R.string.copy_created))
+                finish()
+            }
         }
         ClickAnimation.set(imageButtonClone)
 
@@ -328,7 +336,7 @@ class Editor : AppCompatActivity() {
         }
         dialogView.findViewById<Button>(R.id.buttonPositive).setOnClickListener {
             try {
-                val (salt, key, content) = Crypto.decrypt(
+                val [salt, key, content] = Crypto.decrypt(
                     inputPassword.text.toString(), note!!.content
                 )
                 this.salt = salt
@@ -367,28 +375,31 @@ class Editor : AppCompatActivity() {
 
         dialogView.findViewById<Button>(R.id.buttonPositive).setOnClickListener {
             try {
-                val password = inputPassword.text.toString()
-                val confirm = confirmPassword.text.toString()
-                if (password.isEmpty()) {
-                    Message.show(getString(R.string.password_empty))
-                    return@setOnClickListener
-                }
-                if (password != confirm) {
-                    Message.show(getString(R.string.password_not_match))
-                    return@setOnClickListener
+                lifecycleScope.launch {
+                    val password = inputPassword.text.toString()
+                    val confirm = confirmPassword.text.toString()
+                    if (password.isEmpty()) {
+                        Message.show(getString(R.string.password_empty))
+                        return@launch
+                    }
+                    if (password != confirm) {
+                        Message.show(getString(R.string.password_not_match))
+                        return@launch
+                    }
+
+                    val [salt, key] = Crypto.getKey(password)
+                    this@Editor.salt = salt
+                    this@Editor.key = key
+                    val encryptedContent = Crypto.encrypt(salt, key, content)
+                    note!!.content = encryptedContent
+                    originContent = null
+                    note!!.version++
+                    SQLite.saveNote(note!!)
+                    Message.show(getString(R.string.password_updated))
+
+                    dialog.dismiss()
                 }
 
-                val (salt, key) = Crypto.getKey(password)
-                this.salt = salt
-                this.key = key
-                val encryptedContent = Crypto.encrypt(salt, key, content)
-                note!!.content = encryptedContent
-                originContent = null
-                note!!.version++
-                SQLite.saveNote(note!!)
-                Message.show(getString(R.string.password_updated))
-
-                dialog.dismiss()
             } catch (_: Exception) {
                 Message.show(getString(R.string.unable_update_password))
             }
@@ -411,13 +422,15 @@ class Editor : AppCompatActivity() {
     }
 
     fun deleteAndClose() {
-        Notes.moveToTrashCan(note!!)
-        Message.showWithDelay(getString(R.string.note_to_trash))
-        isSaved = true
-        finish()
+        lifecycleScope.launch {
+            Notes.moveToTrashCan(note!!)
+            Message.showWithDelay(getString(R.string.note_to_trash))
+            isSaved = true
+            finish()
+        }
     }
 
-    fun duplicate() {
+    suspend fun duplicate() {
         Notes.create(note!!)
     }
 
